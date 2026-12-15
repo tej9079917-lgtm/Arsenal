@@ -62,9 +62,11 @@ export const UtilitiesReleaseModule: React.FC = () => {
   // GitHub Auto-Release Hub state
   const [repoSlug, setRepoSlug] = useState<string>(() => {
     try {
-      return localStorage.getItem('arsenal_github_repo') || 'your-username/arsenal';
+      const saved = localStorage.getItem('arsenal_github_repo');
+      if (saved && saved !== 'your-username/arsenal') return saved;
+      return 'tej9079917-lgtm/Arsenal';
     } catch {
-      return 'your-username/arsenal';
+      return 'tej9079917-lgtm/Arsenal';
     }
   });
   const [version, setVersion] = useState<string>('v1.0.0');
@@ -104,7 +106,7 @@ export const UtilitiesReleaseModule: React.FC = () => {
   const [hashes, setHashes] = useState({ sha256: '', sha512: '', base64: '' });
 
   // Offline Matrix & Transfer Converter state
-  const [matrixPayload, setMatrixPayload] = useState('https://github.com/your-username/arsenal/releases/latest');
+  const [matrixPayload, setMatrixPayload] = useState('https://github.com/tej9079917-lgtm/Arsenal/releases/latest');
   const [fileSizeVal, setFileSizeVal] = useState(4.5);
   const [fileSizeUnit, setFileSizeUnit] = useState<'MB' | 'GB' | 'TB'>('GB');
   const [speedMbps, setSpeedMbps] = useState(100);
@@ -310,7 +312,7 @@ export const UtilitiesReleaseModule: React.FC = () => {
                     type="text"
                     value={repoSlug}
                     onChange={(e) => setRepoSlug(e.target.value)}
-                    placeholder="your-username/arsenal"
+                    placeholder="tej9079917-lgtm/Arsenal"
                     className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-mono"
                   />
                 </div>
