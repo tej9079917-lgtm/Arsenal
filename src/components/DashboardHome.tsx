@@ -10,6 +10,9 @@ import {
   ArrowRight,
   Monitor,
   Smartphone,
+  Shield,
+  PackageSearch,
+  Rocket,
 } from 'lucide-react';
 import { DEFAULT_RESIDUE_ITEMS, calculateCleanerSummary, formatBytes } from '../utils/cleaner';
 import { INITIAL_OPENAPK_CATALOG } from '../data/openApkCatalog';
@@ -21,10 +24,13 @@ export type ModuleId =
   | 'paperknife'
   | 'seal'
   | 'openapk'
+  | 'vpn'
+  | 'apk-lab'
   | 'compilers'
   | 'offline-ai'
   | 'cleaner'
-  | 'office';
+  | 'office'
+  | 'releases';
 
 interface DashboardHomeProps {
   activePlatform: 'windows' | 'android';
@@ -77,6 +83,24 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
       icon: Store,
     },
     {
+      id: 'vpn',
+      title: 'VPN & Network Guard',
+      origin: 'WireGuard · OpenVPN · DNS',
+      summary:
+        'Generate WireGuard & OpenVPN tunnel configs with local RFC 7748 keys, Android Private DNS ad-block hosts, and IPv4 CIDR subnet calculations.',
+      metric: 'WireGuard .conf & .ovpn · Ad-Block Hosts',
+      icon: Shield,
+    },
+    {
+      id: 'apk-lab',
+      title: 'APK Lab & Android Toolbox',
+      origin: 'Binary Inspector · ADB · Permissions',
+      summary:
+        'Parse binary APK/ZIP central directories locally for manifests, DEX files, native ABIs, and SHA-256 hashes, plus ADB/scrcpy scripts and permission audits.',
+      metric: 'Local ZIP Parser · 8 ADB Workflows',
+      icon: PackageSearch,
+    },
+    {
       id: 'compilers',
       title: 'Polyglot Code Compilers',
       origin: 'Local Offline IDE',
@@ -104,6 +128,15 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
       icon: FolderX,
     },
     {
+      id: 'releases',
+      title: 'Auto-Release & Security Vault',
+      origin: 'GitHub CI (.exe / .apk) · AES-256',
+      summary:
+        'Trigger automated GitHub Releases for Windows .exe & Android .apk builds, encrypt secrets with AES-256-GCM, hash files, and generate offline SVG matrices.',
+      metric: 'GitHub Actions CI · Web Crypto Vault',
+      icon: Rocket,
+    },
+    {
       id: 'office',
       title: 'Arsenal Office Mini',
       origin: 'Word · Excel · PowerPoint',
@@ -120,15 +153,15 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-slate-200 dark:border-slate-800 pb-6">
         <div className="max-w-2xl space-y-2">
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-            Windows Desktop & Android Mobile Utility Workstation
+            Windows Desktop & Android APK All-in-One Utility Workstation
           </p>
           <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-slate-100 [text-wrap:balance]">
             Every essential local tool, unified in Arsenal.
           </h1>
           <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
-            Run PaperKnife PDF tools, Seal media downloads, OpenAPK discovery, 12 coding compilers,
-            offline AI downloads, hidden folder cleanup, and mini Word, Excel & PowerPoint in one
-            installable workspace.
+            Run PaperKnife PDF tools, Seal media downloads, OpenAPK discovery, WireGuard VPN & DNS
+            guard, binary APK inspector, 12 coding compilers, offline AI, residue cleanup, GitHub
+            auto-releases, and mini Word, Excel & PowerPoint in one workspace.
           </p>
         </div>
 
@@ -166,9 +199,9 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
         </div>
       </div>
 
-      {/* 7 Integrated Modules Grid (6 cards in 2 balanced rows + 1 full-width Office Suite anchor) */}
+      {/* 10 Integrated Modules Grid (9 cards in 3 balanced desktop rows + 1 full-width Office Suite anchor) */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-        {suites.slice(0, 6).map((suite) => {
+        {suites.slice(0, 9).map((suite) => {
           const Icon = suite.icon;
           return (
             <button
@@ -204,7 +237,7 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
         })}
 
         {(() => {
-          const officeSuite = suites[6];
+          const officeSuite = suites[9];
           const Icon = officeSuite.icon;
           return (
             <div className="md:col-span-2 xl:col-span-3 bg-white dark:bg-[#121826] border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-5">

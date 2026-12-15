@@ -14,15 +14,21 @@ import {
   Smartphone,
   Menu,
   X,
+  Shield,
+  PackageSearch,
+  Rocket,
 } from 'lucide-react';
 import { DashboardHome, type ModuleId } from './components/DashboardHome';
 import { PaperKnifeModule } from './components/PaperKnifeModule';
 import { SealModule } from './components/SealModule';
 import { OpenApkModule } from './components/OpenApkModule';
+import { VpnNetworkModule } from './components/VpnNetworkModule';
+import { ApkToolboxModule } from './components/ApkToolboxModule';
 import { CompilersModule } from './components/CompilersModule';
 import { OfflineAiModule } from './components/OfflineAiModule';
 import { CleanerModule } from './components/CleanerModule';
 import { OfficeModule } from './components/OfficeModule';
+import { UtilitiesReleaseModule } from './components/UtilitiesReleaseModule';
 import { OfflineBanner, PWAInstallButton } from './components/PWAInstallModal';
 
 const NAV_ITEMS: {
@@ -35,10 +41,13 @@ const NAV_ITEMS: {
   { id: 'paperknife', label: 'PaperKnife PDF', shortLabel: 'PDF', icon: FileText },
   { id: 'seal', label: 'Seal Media', shortLabel: 'Seal', icon: DownloadCloud },
   { id: 'openapk', label: 'OpenAPK Store', shortLabel: 'Apps', icon: Store },
+  { id: 'vpn', label: 'VPN & NetGuard', shortLabel: 'VPN', icon: Shield },
+  { id: 'apk-lab', label: 'APK Lab', shortLabel: 'APK', icon: PackageSearch },
   { id: 'compilers', label: 'Code Compilers', shortLabel: 'Code', icon: Code2 },
   { id: 'offline-ai', label: 'Offline AI', shortLabel: 'AI', icon: Cpu },
   { id: 'cleaner', label: 'Residue Cleaner', shortLabel: 'Clean', icon: FolderX },
   { id: 'office', label: 'Office Mini', shortLabel: 'Office', icon: Briefcase },
+  { id: 'releases', label: 'Releases & Tools', shortLabel: 'Release', icon: Rocket },
 ];
 
 export default function App() {
@@ -205,10 +214,13 @@ export default function App() {
           {activeModule === 'paperknife' && <PaperKnifeModule />}
           {activeModule === 'seal' && <SealModule activePlatform={activePlatform} />}
           {activeModule === 'openapk' && <OpenApkModule />}
+          {activeModule === 'vpn' && <VpnNetworkModule />}
+          {activeModule === 'apk-lab' && <ApkToolboxModule />}
           {activeModule === 'compilers' && <CompilersModule />}
           {activeModule === 'offline-ai' && <OfflineAiModule />}
           {activeModule === 'cleaner' && <CleanerModule activePlatform={activePlatform} />}
           {activeModule === 'office' && <OfficeModule />}
+          {activeModule === 'releases' && <UtilitiesReleaseModule />}
         </main>
       </div>
 
@@ -251,8 +263,11 @@ export default function App() {
             mobileDrawerOpen ||
             activeModule === 'seal' ||
             activeModule === 'openapk' ||
+            activeModule === 'vpn' ||
+            activeModule === 'apk-lab' ||
             activeModule === 'offline-ai' ||
-            activeModule === 'cleaner'
+            activeModule === 'cleaner' ||
+            activeModule === 'releases'
               ? 'text-blue-600 dark:text-blue-400 font-semibold'
               : 'text-slate-500 dark:text-slate-400'
           }`}
@@ -291,15 +306,19 @@ export default function App() {
             </div>
 
             <div className="grid grid-cols-2 gap-2.5">
-              {NAV_ITEMS.map((item) => {
+              {NAV_ITEMS.map((item, idx) => {
                 const Icon = item.icon;
                 const active = activeModule === item.id;
+                const isLastOdd =
+                  NAV_ITEMS.length % 2 === 1 && idx === NAV_ITEMS.length - 1;
                 return (
                   <button
                     key={item.id}
                     type="button"
                     onClick={() => handleNavigate(item.id)}
                     className={`flex items-center gap-2.5 px-3.5 py-3 min-h-[48px] rounded-xl border text-left text-xs font-semibold ${
+                      isLastOdd ? 'col-span-2' : ''
+                    } ${
                       active
                         ? 'bg-blue-600 border-blue-600 text-white'
                         : 'border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900 text-slate-800 dark:text-slate-200'
