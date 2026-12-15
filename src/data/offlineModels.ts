@@ -122,7 +122,7 @@ export const OFFLINE_AI_MODELS: OfflineAiModel[] = [
     ramRequiredGb: 1,
     contextLength: 4096,
     bestFor: 'Offline Speech',
-    specialty: 'Fast offline voice note and video subtitle transcription for Seal downloads.',
+    specialty: 'Fast offline voice note and video subtitle transcription for MediaVault downloads.',
     format: 'GGUF',
     ollamaTag: 'whisper:tiny',
     hfRepo: 'ggerganov/whisper.cpp',
@@ -132,8 +132,8 @@ export const OFFLINE_AI_MODELS: OfflineAiModel[] = [
 
 export function generateOfflineResponse(model: OfflineAiModel, prompt: string): string {
   const lower = prompt.toLowerCase();
-  if (lower.includes('pdf') || lower.includes('paperknife')) {
-    return `[${model.name} · Offline Engine]\nYou can process PDFs completely offline in Arsenal → PaperKnife PDF:\n1. Load a file or click "Generate Sample PDF".\n2. Choose Merge, Split (e.g. 1-2), Rotate, Watermark, Electronic Signature, or Compress.\n3. All byte operations run locally via pdf-lib with zero network transfer.`;
+  if (lower.includes('pdf') || lower.includes('forgepdf')) {
+    return `[${model.name} · Offline Engine]\nYou can process PDFs completely offline in Arsenal → ForgePDF Studio:\n1. Load a file or click "Generate Sample PDF".\n2. Choose Merge, Split (e.g. 1-2), Rotate, Watermark, Electronic Signature, or Compress.\n3. All byte operations run locally via pdf-lib with zero network transfer.`;
   }
   if (lower.includes('code') || lower.includes('python') || lower.includes('sql') || lower.includes('function') || lower.includes('sort')) {
     return `[${model.name} · Offline Code Engine]\nHere is a clean example you can paste directly into Arsenal → Code Compilers:\n\n\`\`\`python\ndef quick_stats(values):\n    return {\n        "count": len(values),\n        "sum": sum(values),\n        "max": max(values)\n    }\n\nprint(quick_stats([12, 48, 25, 90]))\n\`\`\`\n\nTip: Switch language tabs in Code Compilers to run JavaScript, TypeScript, Python, SQL, C/C++, Java, Rust, or Go locally.`;

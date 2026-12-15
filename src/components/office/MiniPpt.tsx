@@ -46,7 +46,7 @@ const DEFAULT_SLIDES: SlideItem[] = [
     title: 'Core Open-Source Engines',
     subtitle: 'Built directly into one cohesive workspace',
     bullets:
-      'PaperKnife PDF Studio — Zero-server merge, split, sign, watermark & repair\nSeal Media Studio — yt-dlp, aria2c, mutagen metadata & script templates\nOpenAPK Directory — Verified FOSS Android & Windows releases\nPolyglot Compilers & Offline AI — 12 languages + local GGUF hub',
+      'ForgePDF Studio — Zero-server merge, split, sign, watermark & repair\nMediaVault Downloader — yt-dlp, aria2c, mutagen metadata & script templates\nAppHub Directory — Verified FOSS Android & Windows releases\nPolyglot Compilers & Offline AI — 12 languages + local GGUF hub',
     rightColumn: '',
     metricValue: '',
     metricLabel: '',

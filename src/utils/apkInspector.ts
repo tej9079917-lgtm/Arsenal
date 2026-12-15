@@ -25,7 +25,7 @@ export const ANDROID_PERMISSION_AUDIT: {
   {
     permission: 'android.permission.REQUEST_INSTALL_PACKAGES',
     risk: 'high',
-    explanation: 'Allows the app to prompt installation of other APK files (expected for app stores like OpenAPK).',
+    explanation: 'Allows the app to prompt installation of other APK files (expected for app stores like AppHub).',
   },
   {
     permission: 'android.permission.SYSTEM_ALERT_WINDOW',
@@ -50,7 +50,7 @@ export const ANDROID_PERMISSION_AUDIT: {
   {
     permission: 'android.permission.INTERNET',
     risk: 'low',
-    explanation: 'Allows network connections; offline-only apps like PaperKnife+ omit this completely.',
+    explanation: 'Allows network connections; offline-only apps like ForgePDF omit this completely.',
   },
   {
     permission: 'android.permission.POST_NOTIFICATIONS',

@@ -411,10 +411,10 @@ export const PaperKnifeModule: React.FC = () => {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-b border-slate-200 dark:border-slate-800 pb-5">
         <div>
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-            PaperKnife Engine · 100% Client-Side Zero-Server Processing
+            ForgePDF Engine · 100% Client-Side Zero-Server Processing
           </p>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 mt-1">
-            PaperKnife PDF Studio
+            ForgePDF Studio
           </h1>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
@@ -833,7 +833,7 @@ export const PaperKnifeModule: React.FC = () => {
                       </button>
                     </div>
                     <iframe
-                      title="PaperKnife Local PDF Viewer"
+                      title="ForgePDF Local PDF Viewer"
                       src={viewerBlobUrl}
                       className="w-full h-[420px] rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-950"
                     />

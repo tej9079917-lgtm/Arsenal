@@ -197,10 +197,10 @@ export const SealModule: React.FC<{ activePlatform: 'windows' | 'android' }> = (
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-b border-slate-200 dark:border-slate-800 pb-5">
         <div>
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-            Seal Engine (JunkFood02) · yt-dlp + aria2c + mutagen
+            MediaVault Engine · yt-dlp + aria2c + mutagen
           </p>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 mt-1">
-            Seal Media Downloader
+            MediaVault Downloader
           </h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -585,7 +585,7 @@ export const SealModule: React.FC<{ activePlatform: 'windows' | 'android' }> = (
                         type="button"
                         aria-label="Export task script"
                         onClick={() =>
-                          triggerBlobDownload(task.command, `seal-task-${task.id}.txt`, 'text/plain')
+                          triggerBlobDownload(task.command, `mediavault-task-${task.id}.txt`, 'text/plain')
                         }
                         className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
                       >

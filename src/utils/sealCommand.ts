@@ -139,10 +139,10 @@ export function generateSealScript(config: SealDownloadConfig): {
   const command = buildYtDlpCommand(config);
   if (config.targetPlatform === 'windows') {
     return {
-      filename: 'arsenal-seal-download.bat',
+      filename: 'arsenal-mediavault-download.bat',
       content: [
         '@echo off',
-        'echo Arsenal Seal Media Downloader (Windows)',
+        'echo Arsenal MediaVault Downloader (Windows)',
         'if not exist "%USERPROFILE%\\Downloads\\Arsenal" mkdir "%USERPROFILE%\\Downloads\\Arsenal"',
         command,
         'echo Download finished.',
@@ -151,10 +151,10 @@ export function generateSealScript(config: SealDownloadConfig): {
     };
   }
   return {
-    filename: 'arsenal-seal-download.sh',
+    filename: 'arsenal-mediavault-download.sh',
     content: [
       '#!/data/data/com.termux/files/usr/bin/bash',
-      'echo "Arsenal Seal Media Downloader (Android Termux)"',
+      'echo "Arsenal MediaVault Downloader (Android Termux)"',
       'mkdir -p /storage/emulated/0/Download/Arsenal',
       command,
       'echo "Download finished."',

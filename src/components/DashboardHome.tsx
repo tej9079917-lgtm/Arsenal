@@ -57,8 +57,8 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
   }[] = [
     {
       id: 'paperknife',
-      title: 'PaperKnife PDF Studio',
-      origin: 'potatameister/PaperKnife',
+      title: 'ForgePDF Studio',
+      origin: 'Client-Side PDF Engine',
       summary:
         'Merge, split, rotate, draw signatures, watermark, paginate, compress, repair, compare, and inspect PDFs completely client-side.',
       metric: '13 Local PDF Tools · Zero Server',
@@ -66,8 +66,8 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
     },
     {
       id: 'seal',
-      title: 'Seal Media Downloader',
-      origin: 'junkfood02/Seal',
+      title: 'MediaVault Downloader',
+      origin: 'yt-dlp · aria2c · Mutagen',
       summary:
         'Full yt-dlp graphical workbench with audio extraction, mutagen metadata & thumbnails, subtitles, playlists, aria2c, and script templates.',
       metric: '1,700+ Extractors · .bat & Termux .sh',
@@ -75,8 +75,8 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
     },
     {
       id: 'openapk',
-      title: 'OpenAPK FOSS Store',
-      origin: 'mobilenetworkltd/openapk',
+      title: 'AppHub FOSS Store',
+      origin: 'Curated FOSS Directory',
       summary:
         'Curated zero-tracker open-source app directory with permissions auditing, SHA-256 verification, direct releases, and community submissions.',
       metric: `${INITIAL_OPENAPK_CATALOG.length} Verified Packages · Direct Releases`,
@@ -159,8 +159,8 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
             Every essential local tool, unified in Arsenal.
           </h1>
           <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
-            Run PaperKnife PDF tools, Seal media downloads, OpenAPK discovery, WireGuard VPN & DNS
-            guard, binary APK inspector, 12 coding compilers, offline AI, residue cleanup, GitHub
+            Run ForgePDF tools, MediaVault downloads, AppHub discovery, WireGuard VPN & DNS guard,
+            binary APK inspector, 12 coding compilers, offline AI, residue cleanup, GitHub
             auto-releases, and mini Word, Excel & PowerPoint in one workspace.
           </p>
         </div>

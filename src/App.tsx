@@ -38,9 +38,9 @@ const NAV_ITEMS: {
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
   { id: 'overview', label: 'Overview', shortLabel: 'Home', icon: LayoutGrid },
-  { id: 'paperknife', label: 'PaperKnife PDF', shortLabel: 'PDF', icon: FileText },
-  { id: 'seal', label: 'Seal Media', shortLabel: 'Seal', icon: DownloadCloud },
-  { id: 'openapk', label: 'OpenAPK Store', shortLabel: 'Apps', icon: Store },
+  { id: 'paperknife', label: 'ForgePDF', shortLabel: 'PDF', icon: FileText },
+  { id: 'seal', label: 'MediaVault', shortLabel: 'Media', icon: DownloadCloud },
+  { id: 'openapk', label: 'AppHub', shortLabel: 'Apps', icon: Store },
   { id: 'vpn', label: 'VPN & NetGuard', shortLabel: 'VPN', icon: Shield },
   { id: 'apk-lab', label: 'APK Lab', shortLabel: 'APK', icon: PackageSearch },
   { id: 'compilers', label: 'Code Compilers', shortLabel: 'Code', icon: Code2 },

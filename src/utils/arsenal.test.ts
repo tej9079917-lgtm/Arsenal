@@ -46,7 +46,7 @@ test('spreadsheet evaluates SUM, AVERAGE, IF, arithmetic, and detects errors', (
   assert.equal(reparsed['A4']?.raw, '60');
 });
 
-test('seal command builder produces accurate yt-dlp flags and platform scripts', () => {
+test('mediavault command builder produces accurate yt-dlp flags and platform scripts', () => {
   assert.equal(detectMediaPlatform('https://youtu.be/abc123').name, 'YouTube');
   assert.equal(detectMediaPlatform('not a url!').supported, false);
 
@@ -94,7 +94,7 @@ test('seal command builder produces accurate yt-dlp flags and platform scripts',
     outputTemplate: '%(title)s.%(ext)s',
     targetPlatform: 'windows',
   });
-  assert.equal(winScript.filename, 'arsenal-seal-download.bat');
+  assert.equal(winScript.filename, 'arsenal-mediavault-download.bat');
   assert.ok(winScript.content.includes('--playlist-items 1-5'));
   assert.ok(winScript.content.includes('--merge-output-format mkv'));
 });
@@ -148,7 +148,7 @@ test('residue cleaner classifies hidden folders and generates safe platform scri
   assert.ok(!psScript.content.includes('.ssh'));
 });
 
-test('paperknife pdf engine generates, inspects, watermarks, and splits PDFs client-side', async () => {
+test('forgepdf engine generates, inspects, watermarks, and splits PDFs client-side', async () => {
   assert.deepEqual(parsePageRange('1-2, 4', 5), [0, 1, 3]);
 
   const sample = await generateSamplePdf();

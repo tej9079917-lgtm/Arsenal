@@ -36,9 +36,9 @@ export const OpenApkModule: React.FC = () => {
   const [savedIds, setSavedIds] = useState<string[]>(() => {
     try {
       const s = localStorage.getItem('arsenal_openapk_saved');
-      return s ? JSON.parse(s) : ['paperknife-plus', 'seal-downloader'];
+      return s ? JSON.parse(s) : ['forgepdf-local', 'mediavault-cli'];
     } catch {
-      return ['paperknife-plus', 'seal-downloader'];
+      return ['forgepdf-local', 'mediavault-cli'];
     }
   });
 
@@ -107,7 +107,7 @@ export const OpenApkModule: React.FC = () => {
       null,
       2
     );
-    triggerBlobDownload(manifest, `${app.id}-v${app.version}.openapk.json`, 'application/json');
+    triggerBlobDownload(manifest, `${app.id}-v${app.version}.apphub.json`, 'application/json');
   };
 
   const handleSubmitApp = (e: React.FormEvent) => {
@@ -156,10 +156,10 @@ export const OpenApkModule: React.FC = () => {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-b border-slate-200 dark:border-slate-800 pb-5">
         <div>
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-            OpenAPK Directory (mobilenetworkltd/openapk) · Curated FOSS Releases
+            AppHub Directory · Curated Zero-Tracker FOSS Releases
           </p>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 mt-1">
-            OpenAPK FOSS Store
+            AppHub FOSS Store
           </h1>
         </div>
         <button

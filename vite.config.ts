@@ -24,7 +24,7 @@ export default defineConfig(() => {
           name: 'Arsenal — Windows & Android Utility Suite',
           short_name: 'Arsenal',
           description:
-            'Cross-platform local-first workstation combining PaperKnife PDF, Seal Media Downloader, OpenAPK Store, Code Compilers, Offline AI, Residue Cleaner, and Mini Office.',
+            'Cross-platform local-first workstation combining ForgePDF, MediaVault Downloader, AppHub Store, VPN & APK Lab, Code Compilers, Offline AI, Residue Cleaner, and Mini Office.',
           theme_color: '#0F172A',
           background_color: '#0B0F17',
           display: 'standalone',

@@ -71,7 +71,7 @@ export const UtilitiesReleaseModule: React.FC = () => {
   });
   const [version, setVersion] = useState<string>('v1.0.0');
   const [releaseNotes, setReleaseNotes] = useState<string>(
-    'Automated Windows (.exe) & Android (.apk) release with VPN, APK Lab, PaperKnife, Seal, OpenAPK, Compilers, Offline AI, Cleaner & Office.'
+    'Automated Windows (.exe) & Android (.apk) release with VPN, APK Lab, ForgePDF, MediaVault, AppHub, Compilers, Offline AI, Cleaner & Office.'
   );
   const [checkingRelease, setCheckingRelease] = useState(false);
   const [latestRelease, setLatestRelease] = useState<LatestReleaseInfo | null>(null);
