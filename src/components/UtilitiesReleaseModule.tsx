@@ -36,7 +36,7 @@ const PIPELINE_FILES = [
   {
     path: '.github/workflows/release.yml',
     role: 'GitHub Actions Auto-Release CI',
-    detail: 'Triggers on v*.*.* tags to test, build Windows .exe + Android .apk, and publish SHA256SUMS.txt',
+    detail: 'Auto-triggers on push to main/master or v*.*.* tags to build Android .apk + Windows .exe and publish to GitHub Releases',
   },
   {
     path: 'electron/main.cjs',
@@ -46,12 +46,12 @@ const PIPELINE_FILES = [
   {
     path: 'electron-builder.yml',
     role: 'Windows NSIS + Portable Packager',
-    detail: 'Outputs Arsenal-Setup.exe installer and Arsenal-Portable.exe standalone binary',
+    detail: 'Outputs Arsenal NSIS setup .exe installer and standalone portable .exe binary',
   },
   {
-    path: 'capacitor.config.ts',
+    path: 'capacitor.config.json',
     role: 'Android APK Native Wrapper',
-    detail: 'Packages dist/ into com.arsenal.suite Android APK via Gradle',
+    detail: 'Packages dist/ into com.arsenal.suite Android .apk via Capacitor 6 & Gradle',
   },
 ];
 
