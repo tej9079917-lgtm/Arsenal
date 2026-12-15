@@ -1,0 +1,6 @@
+{
+  "name": "Arsenal",
+  "description": "Cross-platform Windows and Android toolkit combining PaperKnife PDF Studio, Seal Media Downloader, OpenAPK FOSS Store, Polyglot Code Compilers, Offline AI Hub, Hidden Folder & Residue Cleaner, and Mini Office Suite.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
