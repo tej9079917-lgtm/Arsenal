@@ -19,9 +19,11 @@ win:
     - target: portable
       arch:
         - x64
-  artifactName: Arsenal-${version}-win-${arch}-${target}.${ext}
 nsis:
   oneClick: false
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
   createStartMenuShortcut: true
+  artifactName: Arsenal-${version}-win-x64-Setup.${ext}
+portable:
+  artifactName: Arsenal-${version}-win-x64-Portable.${ext}
