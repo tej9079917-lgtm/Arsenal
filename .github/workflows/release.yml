@@ -213,9 +213,15 @@ jobs:
 
       - name: Package Windows NSIS & Portable executables
         shell: pwsh
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
         run: |
           $electronVer = node -p "require('./win-tools/node_modules/electron/package.json').version"
-          .\win-tools\node_modules\.bin\electron-builder.cmd --win --x64 --projectDir win-stage --config win-stage\electron-builder.yml "-c.electronVersion=$electronVer"
+          $builderBin = (Resolve-Path ".\win-tools\node_modules\.bin\electron-builder.cmd").Path
+          Push-Location win-stage
+          & $builderBin --win --x64 --config electron-builder.yml "-c.electronVersion=$electronVer"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Pop-Location
 
       - name: Generate Windows SHA-256 checksums
         shell: pwsh
