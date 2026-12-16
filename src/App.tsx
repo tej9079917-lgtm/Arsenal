@@ -30,6 +30,11 @@ import { CleanerModule } from './components/CleanerModule';
 import { OfficeModule } from './components/OfficeModule';
 import { UtilitiesReleaseModule } from './components/UtilitiesReleaseModule';
 import { OfflineBanner, PWAInstallButton } from './components/PWAInstallModal';
+import {
+  DownloadsHeaderButton,
+  DownloadsManagerModal,
+  DownloadToastHost,
+} from './components/DownloadsManager';
 
 const NAV_ITEMS: {
   id: ModuleId;
@@ -53,6 +58,7 @@ const NAV_ITEMS: {
 export default function App() {
   const [activeModule, setActiveModule] = useState<ModuleId>('overview');
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  const [downloadsOpen, setDownloadsOpen] = useState(false);
 
   const [activePlatform, setActivePlatform] = useState<'windows' | 'android'>(() => {
     if (typeof navigator !== 'undefined' && /android/i.test(navigator.userAgent)) {
@@ -173,7 +179,7 @@ export default function App() {
       <div className="flex-1 flex flex-col lg:pl-64 min-w-0">
         {/* Top Bar (Compact 52px on Mobile, 64px on Desktop) */}
         <header className="sticky top-0 z-30 h-[52px] lg:h-16 bg-white/95 dark:bg-[#101622]/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 lg:px-8 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5 min-w-0">
+          <div className="flex items-center gap-2 min-w-0">
             <img
               src="/icon.svg"
               alt="Arsenal logo"
@@ -182,8 +188,8 @@ export default function App() {
             <span className="font-display font-bold text-base text-slate-900 dark:text-white lg:hidden whitespace-nowrap">
               Arsenal
             </span>
-            <span className="text-slate-300 dark:text-slate-700 lg:hidden">/</span>
-            <span className="text-sm font-medium text-slate-600 dark:text-slate-300 truncate">
+            <span className="hidden sm:inline lg:hidden text-slate-300 dark:text-slate-700">/</span>
+            <span className="hidden sm:inline text-sm font-medium text-slate-600 dark:text-slate-300 truncate">
               <span className="hidden lg:inline text-slate-400 dark:text-slate-500">Arsenal / </span>
               {currentNav.label}
             </span>
@@ -198,6 +204,7 @@ export default function App() {
             >
               {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
+            <DownloadsHeaderButton onOpen={() => setDownloadsOpen(true)} />
             <PWAInstallButton compact />
           </div>
         </header>
@@ -354,6 +361,8 @@ export default function App() {
         </div>
       )}
 
+      <DownloadsManagerModal open={downloadsOpen} onClose={() => setDownloadsOpen(false)} />
+      <DownloadToastHost onOpenLibrary={() => setDownloadsOpen(true)} />
       <OfflineBanner />
     </div>
   );

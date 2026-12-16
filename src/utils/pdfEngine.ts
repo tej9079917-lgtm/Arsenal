@@ -1,4 +1,5 @@
 import { PDFDocument, StandardFonts, degrees, rgb } from 'pdf-lib';
+import { triggerUniversalDownload } from './nativeDownload';
 
 export interface PdfInspectionInfo {
   fileName: string;
@@ -44,9 +45,9 @@ export function parsePageRange(rangeStr: string, totalPages: number): number[] {
 export async function generateSamplePdf(): Promise<{ bytes: Uint8Array; name: string }> {
   const doc = await PDFDocument.create();
   doc.setTitle('Arsenal Technical Brief — Sample Document');
-  doc.setAuthor('Arsenal PaperKnife Engine');
+  doc.setAuthor('Arsenal ForgePDF Engine');
   doc.setSubject('Local-First Zero-Server PDF Processing');
-  doc.setKeywords(['arsenal', 'paperknife', 'offline', 'pdf']);
+  doc.setKeywords(['arsenal', 'forgepdf', 'offline', 'pdf']);
 
   const fontBold = await doc.embedFont(StandardFonts.HelveticaBold);
   const fontRegular = await doc.embedFont(StandardFonts.Helvetica);
@@ -54,7 +55,7 @@ export async function generateSamplePdf(): Promise<{ bytes: Uint8Array; name: st
   const pagesContent = [
     {
       heading: '01. Zero-Server Privacy Architecture',
-      body: 'Every PDF transformation inside Arsenal PaperKnife executes strictly inside your device memory. Contracts, financial records, and scanned IDs never touch an external server.',
+      body: 'Every PDF transformation inside Arsenal ForgePDF executes strictly inside your device memory. Contracts, financial records, and scanned IDs never touch an external server.',
     },
     {
       heading: '02. Multi-Page Split, Merge & Reorder',
@@ -75,7 +76,7 @@ export async function generateSamplePdf(): Promise<{ bytes: Uint8Array; name: st
       height: 52,
       color: rgb(0.06, 0.09, 0.16),
     });
-    page.drawText('ARSENAL // PAPERKNIFE SAMPLE PDF', {
+    page.drawText('ARSENAL // FORGEPDF SAMPLE PDF', {
       x: 64,
       y: 762,
       size: 13,
@@ -276,16 +277,5 @@ export async function imagesToPdf(
 }
 
 export function triggerBlobDownload(bytes: Uint8Array | string, filename: string, mime: string) {
-  const blob =
-    typeof bytes === 'string'
-      ? new Blob([bytes], { type: mime })
-      : new Blob([bytes.buffer as ArrayBuffer], { type: mime });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  void triggerUniversalDownload(bytes, filename, mime);
 }

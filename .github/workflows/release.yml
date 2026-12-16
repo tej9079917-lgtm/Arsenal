@@ -91,11 +91,30 @@ jobs:
           name: arsenal-web-dist
           path: dist/
 
-      - name: Install Capacitor 6 Android wrapper
+      - name: Install Capacitor 6 Android native plugins & wrapper
         run: |
-          npm install --no-save --no-audit --no-fund @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npm install --no-audit --no-fund
+          npm install --no-save --no-audit --no-fund @capacitor/cli@6 @capacitor/android@6
           npx cap add android
           npx cap sync android
+
+      - name: Configure Android storage permissions for native downloads
+        run: |
+          node -e "
+          const fs = require('fs');
+          const p = 'android/app/src/main/AndroidManifest.xml';
+          let xml = fs.readFileSync(p, 'utf8');
+          const perms = [
+            '    <uses-permission android:name=\"android.permission.READ_EXTERNAL_STORAGE\" android:maxSdkVersion=\"32\" />',
+            '    <uses-permission android:name=\"android.permission.WRITE_EXTERNAL_STORAGE\" android:maxSdkVersion=\"29\" />'
+          ];
+          for (const perm of perms) {
+            if (!xml.includes(perm)) {
+              xml = xml.replace('</manifest>', perm + '\n</manifest>');
+            }
+          }
+          fs.writeFileSync(p, xml, 'utf8');
+          "
 
       - name: Decode optional Android signing keystore
         env:
@@ -165,18 +184,44 @@ jobs:
           name: arsenal-web-dist
           path: dist/
 
-      - name: Install Electron packaging tools
-        run: npm install --no-save --no-audit --no-fund electron@33 electron-builder@25
+      - name: Stage clean zero-dependency Electron desktop app
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path win-stage\dist, win-stage\electron | Out-Null
+          Copy-Item -Recurse -Force dist\* win-stage\dist\
+          Copy-Item -Force electron\main.cjs win-stage\electron\main.cjs
+          Copy-Item -Force electron-builder.yml win-stage\electron-builder.yml
+          $ver = "${{ needs.build-web.outputs.release_tag }}".TrimStart("v")
+          if (-not ($ver -match '^\d+\.\d+\.\d+')) { $ver = "1.0.0" }
+          $pkg = @{
+            name = "arsenal-desktop"
+            version = $ver
+            description = "Arsenal All-in-One Windows Utility Suite"
+            author = "Arsenal Contributors"
+            main = "electron/main.cjs"
+          } | ConvertTo-Json
+          Set-Content -Path win-stage\package.json -Value $pkg -Encoding utf8
+
+      - name: Install Electron & electron-builder in tooling directory
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path win-tools | Out-Null
+          Push-Location win-tools
+          npm init -y | Out-Null
+          npm install --no-audit --no-fund electron@33 electron-builder@25
+          Pop-Location
 
       - name: Package Windows NSIS & Portable executables
         shell: pwsh
         run: |
-          $electronVer = node -p "require('electron/package.json').version"
-          npx electron-builder --win --x64 --config electron-builder.yml "-c.electronVersion=$electronVer"
+          $electronVer = node -p "require('./win-tools/node_modules/electron/package.json').version"
+          .\win-tools\node_modules\.bin\electron-builder.cmd --win --x64 --projectDir win-stage --config win-stage\electron-builder.yml "-c.electronVersion=$electronVer"
 
       - name: Generate Windows SHA-256 checksums
         shell: pwsh
         run: |
+          New-Item -ItemType Directory -Force -Path release-win | Out-Null
+          Copy-Item -Force win-stage\release-win\*.exe release-win\
           Get-ChildItem release-win\*.exe | ForEach-Object {
             $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
             "$hash  $($_.Name)"
@@ -230,7 +275,7 @@ jobs:
             ## Arsenal Cross-Platform Release
 
             Automated multi-platform build containing:
-            - **Android**: Universal `.apk` package (`Arsenal-${{ needs.build-web.outputs.release_tag }}-android.apk`)
+            - **Android**: Universal `.apk` with native Filesystem & Share download support (`Arsenal-${{ needs.build-web.outputs.release_tag }}-android.apk`)
             - **Windows**: NSIS Installer & Portable `.exe` (`x64`)
             - **Verification**: `SHA256SUMS.txt` checksums for all binaries
           files: |

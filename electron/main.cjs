@@ -1,4 +1,4 @@
-const { app, BrowserWindow, shell } = require('electron');
+const { app, BrowserWindow, shell, session } = require('electron');
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -79,6 +79,12 @@ async function createWindow() {
 }
 
 app.whenReady().then(() => {
+  session.defaultSession.on('will-download', (_event, item) => {
+    const targetDir = path.join(app.getPath('downloads'), 'Arsenal');
+    fs.mkdirSync(targetDir, { recursive: true });
+    item.setSavePath(path.join(targetDir, item.getFilename()));
+  });
+
   createWindow();
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();

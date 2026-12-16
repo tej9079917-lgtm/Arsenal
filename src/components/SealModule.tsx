@@ -12,6 +12,9 @@ import {
   Play,
   Pause,
   Plus,
+  Globe,
+  AlertTriangle,
+  Volume2,
 } from 'lucide-react';
 import {
   buildYtDlpCommand,
@@ -20,6 +23,12 @@ import {
   type SealDownloadConfig,
 } from '../utils/sealCommand';
 import { triggerBlobDownload } from '../utils/pdfEngine';
+import {
+  generateSampleAudioWav,
+  inferFilenameFromUrl,
+  triggerUniversalDownload,
+} from '../utils/nativeDownload';
+import { formatBytes } from '../utils/cleaner';
 
 interface SealTask {
   id: string;
@@ -62,6 +71,19 @@ const SAMPLE_URLS = [
 export const SealModule: React.FC<{ activePlatform: 'windows' | 'android' }> = ({
   activePlatform,
 }) => {
+  const [vaultTab, setVaultTab] = useState<'direct' | 'ytdlp'>('direct');
+  const [directUrl, setDirectUrl] = useState('');
+  const [directFilename, setDirectFilename] = useState('');
+  const [directBusy, setDirectBusy] = useState(false);
+  const [directProgress, setDirectProgress] = useState<{ loaded: number; total: number } | null>(null);
+  const [directError, setDirectError] = useState('');
+  const [directPreview, setDirectPreview] = useState<{
+    url: string;
+    name: string;
+    mime: string;
+    sizeBytes: number;
+  } | null>(null);
+
   const [config, setConfig] = useState<SealDownloadConfig>({
     url: '',
     mode: 'video',
@@ -192,39 +214,327 @@ export const SealModule: React.FC<{ activePlatform: 'windows' | 'android' }> = (
     setNewTplCmd('');
   };
 
+  useEffect(() => {
+    return () => {
+      if (directPreview?.url) URL.revokeObjectURL(directPreview.url);
+    };
+  }, [directPreview]);
+
+  const handleDirectDownload = async (e?: React.FormEvent) => {
+    e?.preventDefault();
+    const cleaned = directUrl.trim();
+    if (!cleaned || !/^https?:\/\//i.test(cleaned)) {
+      setDirectError('Enter a valid http:// or https:// direct file or media URL.');
+      return;
+    }
+    setDirectBusy(true);
+    setDirectError('');
+    setDirectProgress({ loaded: 0, total: 0 });
+    try {
+      const resp = await fetch(cleaned);
+      if (!resp.ok) {
+        throw new Error(`Server returned HTTP ${resp.status}.`);
+      }
+      const contentType = resp.headers.get('content-type') || 'application/octet-stream';
+      const total = Number(resp.headers.get('content-length') || 0);
+      const chunks: Uint8Array[] = [];
+      let loaded = 0;
+
+      if (resp.body) {
+        const reader = resp.body.getReader();
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          if (value) {
+            chunks.push(value);
+            loaded += value.byteLength;
+            setDirectProgress({ loaded, total });
+          }
+        }
+      } else {
+        const buf = new Uint8Array(await resp.arrayBuffer());
+        chunks.push(buf);
+        loaded = buf.byteLength;
+      }
+
+      const combined = new Uint8Array(loaded);
+      let offset = 0;
+      for (const c of chunks) {
+        combined.set(c, offset);
+        offset += c.byteLength;
+      }
+
+      const finalName = directFilename.trim() || inferFilenameFromUrl(cleaned, contentType);
+      await triggerUniversalDownload(combined, finalName, contentType);
+
+      if (directPreview?.url) URL.revokeObjectURL(directPreview.url);
+      const blobUrl = URL.createObjectURL(new Blob([combined.buffer], { type: contentType }));
+      setDirectPreview({ url: blobUrl, name: finalName, mime: contentType, sizeBytes: loaded });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Direct download failed.';
+      setDirectError(
+        `${msg} — If this website blocks direct browser/WebView CORS requests (such as YouTube or Instagram), send the link to the yt-dlp Script Workbench below.`
+      );
+    } finally {
+      setDirectBusy(false);
+    }
+  };
+
+  const handleOfflineSampleAudio = async () => {
+    setDirectError('');
+    const sample = generateSampleAudioWav(2.5);
+    await triggerUniversalDownload(sample.bytes, sample.name, sample.mime);
+    if (directPreview?.url) URL.revokeObjectURL(directPreview.url);
+    const blobUrl = URL.createObjectURL(
+      new Blob([sample.bytes.buffer as ArrayBuffer], { type: sample.mime })
+    );
+    setDirectPreview({
+      url: blobUrl,
+      name: sample.name,
+      mime: sample.mime,
+      sizeBytes: sample.bytes.byteLength,
+    });
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-b border-slate-200 dark:border-slate-800 pb-5">
         <div>
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-            MediaVault Engine · yt-dlp + aria2c + mutagen
+            MediaVault Engine · Direct Media Downloader · Built-In Player · yt-dlp + aria2c
           </p>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 mt-1">
             MediaVault Downloader
           </h1>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="inline-flex flex-wrap gap-1 p-1 bg-slate-100 dark:bg-slate-900 rounded-lg self-start sm:self-auto">
           <button
             type="button"
-            onClick={handleExportScript}
-            className="inline-flex items-center gap-2 px-3.5 py-2 min-h-[40px] rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap shrink-0"
+            onClick={() => setVaultTab('direct')}
+            className={`inline-flex items-center gap-1.5 px-3 py-2 min-h-[38px] rounded-md text-xs font-semibold whitespace-nowrap ${
+              vaultTab === 'direct'
+                ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+            }`}
           >
-            <FileCode2 className="w-4 h-4" />
-            Export {config.targetPlatform === 'windows' ? '.bat Script' : 'Termux .sh'}
+            <Download className="w-3.5 h-3.5" />
+            Direct Download & Player
           </button>
           <button
             type="button"
-            onClick={handleQueueDownload}
-            className="inline-flex items-center gap-2 px-4 py-2 min-h-[40px] rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold whitespace-nowrap shrink-0"
+            onClick={() => setVaultTab('ytdlp')}
+            className={`inline-flex items-center gap-1.5 px-3 py-2 min-h-[38px] rounded-md text-xs font-semibold whitespace-nowrap ${
+              vaultTab === 'ytdlp'
+                ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+            }`}
           >
-            <Download className="w-4 h-4" />
-            Start Download
+            <Terminal className="w-3.5 h-3.5" />
+            yt-dlp Script Workbench
           </button>
         </div>
       </div>
 
-      {/* URL Input & Mode Switcher */}
-      <div className="bg-white dark:bg-[#121826] border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4">
+      {vaultTab === 'direct' && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <form
+            onSubmit={handleDirectDownload}
+            className="lg:col-span-7 bg-white dark:bg-[#121826] border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4"
+          >
+            <div>
+              <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+                Direct Media & File Downloader
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                Download real <code className="font-mono">.mp4</code>,{' '}
+                <code className="font-mono">.webm</code>, <code className="font-mono">.mp3</code>,{' '}
+                <code className="font-mono">.wav</code>, <code className="font-mono">.pdf</code>, or{' '}
+                <code className="font-mono">.apk</code> files directly into Android{' '}
+                <code className="font-mono">Documents/Arsenal</code> and your in-app Library.
+              </p>
+            </div>
+
+            <div className="space-y-3">
+              <div>
+                <label
+                  htmlFor="direct-media-url"
+                  className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1"
+                >
+                  Direct Media or File URL
+                </label>
+                <input
+                  id="direct-media-url"
+                  type="url"
+                  value={directUrl}
+                  onChange={(e) => {
+                    setDirectUrl(e.target.value);
+                    setDirectError('');
+                  }}
+                  placeholder="https://example.com/video.mp4 or direct .mp3 / .pdf / .apk URL"
+                  className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="direct-media-name"
+                  className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1"
+                >
+                  Save As Filename (optional)
+                </label>
+                <input
+                  id="direct-media-name"
+                  type="text"
+                  value={directFilename}
+                  onChange={(e) => setDirectFilename(e.target.value)}
+                  placeholder="Auto-detected from URL or MIME type"
+                  className="w-full px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-mono"
+                />
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                <button
+                  type="submit"
+                  disabled={directBusy}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[42px] rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold disabled:opacity-60 whitespace-nowrap"
+                >
+                  <Download className="w-4 h-4" />
+                  {directBusy ? 'Downloading...' : 'Download & Save Now'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleOfflineSampleAudio()}
+                  className="inline-flex items-center gap-2 px-3.5 py-2.5 min-h-[42px] rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold text-slate-800 dark:text-slate-200 whitespace-nowrap"
+                >
+                  <Volume2 className="w-4 h-4" />
+                  Create & Download Sample Audio (.wav)
+                </button>
+              </div>
+            </div>
+
+            {directProgress && directBusy && (
+              <div className="space-y-1.5 pt-1">
+                <div className="flex justify-between text-xs font-mono text-slate-600 dark:text-slate-300 tabular-nums">
+                  <span>Streaming bytes...</span>
+                  <span>
+                    {formatBytes(directProgress.loaded)}
+                    {directProgress.total > 0 ? ` / ${formatBytes(directProgress.total)}` : ''}
+                  </span>
+                </div>
+                <div className="h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                  <div
+                    className="h-full bg-blue-600 transition-all"
+                    style={{
+                      width:
+                        directProgress.total > 0
+                          ? `${Math.min(100, Math.round((directProgress.loaded / directProgress.total) * 100))}%`
+                          : '60%',
+                    }}
+                  />
+                </div>
+              </div>
+            )}
+
+            {directError && (
+              <div className="p-3.5 rounded-lg bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 space-y-2">
+                <div className="flex items-start gap-2 text-xs text-amber-800 dark:text-amber-300">
+                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>{directError}</span>
+                </div>
+                {directUrl.trim() && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setConfig((prev) => ({ ...prev, url: directUrl.trim() }));
+                      setVaultTab('ytdlp');
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-slate-900 dark:bg-blue-600 text-white text-xs font-semibold"
+                  >
+                    <Terminal className="w-3.5 h-3.5" />
+                    Send URL to yt-dlp Workbench
+                  </button>
+                )}
+              </div>
+            )}
+          </form>
+
+          <div className="lg:col-span-5 bg-white dark:bg-[#121826] border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                Built-In Media Preview Player
+              </h2>
+              <Globe className="w-4 h-4 text-slate-400" />
+            </div>
+
+            {directPreview ? (
+              <div className="space-y-3">
+                <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs">
+                  <p className="font-semibold text-slate-900 dark:text-slate-100 truncate">
+                    {directPreview.name}
+                  </p>
+                  <p className="text-slate-500 dark:text-slate-400 tabular-nums mt-0.5">
+                    {formatBytes(directPreview.sizeBytes)} · {directPreview.mime}
+                  </p>
+                </div>
+
+                {directPreview.mime.startsWith('audio/') && (
+                  <audio controls src={directPreview.url} className="w-full" />
+                )}
+                {directPreview.mime.startsWith('video/') && (
+                  <video
+                    controls
+                    src={directPreview.url}
+                    className="w-full max-h-60 rounded-lg bg-black"
+                  />
+                )}
+                {!directPreview.mime.startsWith('audio/') &&
+                  !directPreview.mime.startsWith('video/') && (
+                    <p className="text-xs text-slate-600 dark:text-slate-300">
+                      File saved cleanly to your device & Downloads Library. Open the{' '}
+                      <strong>Downloads</strong> button in the top bar anytime to preview or share it.
+                    </p>
+                  )}
+              </div>
+            ) : (
+              <div className="p-6 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 text-center space-y-2">
+                <Music className="w-7 h-7 text-slate-400 mx-auto" />
+                <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                  Ready for Media Playback
+                </p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Download any direct audio/video URL or tap{' '}
+                  <strong>Create & Download Sample Audio (.wav)</strong> to test instant playback
+                  and native Android/Windows saving offline.
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {vaultTab === 'ytdlp' && (
+        <>
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <button
+              type="button"
+              onClick={handleExportScript}
+              className="inline-flex items-center gap-2 px-3.5 py-2 min-h-[40px] rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap shrink-0"
+            >
+              <FileCode2 className="w-4 h-4" />
+              Export {config.targetPlatform === 'windows' ? '.bat Script' : 'Termux .sh'}
+            </button>
+            <button
+              type="button"
+              onClick={handleQueueDownload}
+              className="inline-flex items-center gap-2 px-4 py-2 min-h-[40px] rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold whitespace-nowrap shrink-0"
+            >
+              <Download className="w-4 h-4" />
+              Queue Script Task
+            </button>
+          </div>
+
+          {/* URL Input & Mode Switcher */}
+          <div className="bg-white dark:bg-[#121826] border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4">
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-2">
             <label
@@ -686,6 +996,8 @@ export const SealModule: React.FC<{ activePlatform: 'windows' | 'android' }> = (
           </form>
         </div>
       </div>
+        </>
+      )}
     </div>
   );
 };
